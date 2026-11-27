@@ -1,0 +1,21 @@
+[project]
+name = "catalog"
+version = "0.1.0"
+description = "Python Laba 3"
+authors = [
+    { name = "VsevolodBegletsov", email = "vsevolodddd08@mail.ru" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "black>=26.10.1",
+    "poetry>=2.5.2",
+    "pytest>=9.2.0,<10.0.0",
+    "ruff>=0.17.6",
+]
+
+[project.scripts]
+catalog = "catalog:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
