@@ -5,7 +5,8 @@ from types import MappingProxyType
 from src.catalog import errors
 
 
-def migrate_v1_to_v2(data):
+def migrate_v1_to_v2(data: dict) -> dict:
+    """Миграция из катлога 1-ой версии во 2-ую"""
     for item in data["items"]:
         item["country"] = "Unknown"
 
@@ -14,18 +15,21 @@ def migrate_v1_to_v2(data):
     return data
 
 
-def serialize_v2(item):
+def serialize_v2(item: AviationPart) -> dict:
+    """Преобразование объекта второй версии в первую"""
     data = asdict(item)
     data.pop("country")
     return data
 
 
-def deserialize_v2(data):
+def deserialize_v2(data: dict) -> AviationPart:
+    """Преобразование объекта первой версии во вторую"""
     data["country"] = "Unknown"
     return AviationPart(**data)
 
 
-def readJson(path):
+def readJson(path: str) -> dict:
+    """Чтение каталога из файла json"""
     try:
         with open(path, "r") as f:
             data = json.load(f)
@@ -84,7 +88,6 @@ class Catalog:
         if self.format_version != data["format_version"]:
             if data["format_version"] == 1:
                 data = migrate_v1_to_v2(data)
-                print(data)
             else:
                 raise errors.InvalidVersionFormatError()
 
@@ -103,7 +106,8 @@ class Catalog:
             raise errors.DamagedFileError(str(e))
 
     @property
-    def read_only(self):
+    def read_only(self) -> MappingProxyType:
+        """Режим чтения"""
         return MappingProxyType(self.items)
 
     def __len__(self):
@@ -115,7 +119,8 @@ class Catalog:
     def __contains__(self, item_id):
         return item_id in self.items
 
-    def undo(self):
+    def undo(self) -> None:
+        """Отмена последней операции"""
         if len(self.history) == 0:
             return False
 
@@ -127,12 +132,14 @@ class Catalog:
         elif operation[0] == "remove":
             self.add(operation[1])
 
-    def get(self, item_id: str):
+    def get(self, item_id: str) -> AviationPart:
+        """Поиск объекта по ID"""
         if item_id in self.items:
             return self.items[item_id]
         raise errors.ObjectNotFoundError()
 
-    def add(self, item):
+    def add(self, item: AviationPart) -> None:
+        """Добавление нового объекта"""
         if item.item_id in self.items:
             raise errors.DuplicateIDError()
         if not isinstance(item, AviationPart):
@@ -162,7 +169,8 @@ class Catalog:
         f.close()
         self.history.append(("add", item))
 
-    def remove(self, item_id: str):
+    def remove(self, item_id: str) -> None:
+        """Удаление объекта по ID"""
         if self.get(item_id):
             item = self.items.pop(item_id)
             with open(self.path, "w") as f:
@@ -191,7 +199,8 @@ class Catalog:
             f.close()
             self.history.append(("remove", item))
 
-    def find_by_category(self, category: str):
+    def find_by_category(self, category: str) -> list:
+        """Поиск объекта по категории"""
         found_items = []
         for item in self.items.values():
             if item.category == category:
@@ -200,7 +209,8 @@ class Catalog:
             return found_items
         raise errors.ObjectNotFoundError()
 
-    def find_by_name(self, name: str):
+    def find_by_name(self, name: str) -> list:
+        """Поиск объекта по имени"""
         found_items = []
         for item in self.items.values():
             if item.name.lower() == name.lower():
